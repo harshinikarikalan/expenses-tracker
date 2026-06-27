@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #db9bd6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgb(241, 237, 241);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+        h2 { text-align: center; color: #333; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #218838; }
+        table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+        th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #007bff; color: white; }
+        .total-box { margin-top: 15px; padding: 10px; background: #e2e3e5; font-size: 18px; font-weight: bold; text-align: right; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>My Expense Tracker</h2>
+    
+    <div class="form-group">
+        <label>Expense Title:</label>
+        <input type="text" id="title" placeholder="e.g., Petrol, Food">
+    </div>
+    <div class="form-group">
+        <label>Amount (Rs):</label>
+        <input type="number" id="amount" placeholder="e.g., 150">
+    </div>
+    <div class="form-group">
+        <label>Category:</label>
+        <select id="category">
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Bills">Bills</option>
+            <option value="Others">Others</option>
+        </select>
+    </div>
+    <button onclick="addExpense()">Save Expense</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody id="expenseTable">
+            {% for expense in expenses %}
+            <tr>
+                <td>{{expense.date}}</td>
+                <td>{{ expense.title }}</td>
+                <td>{{ expense.category }}</td>
+                <td>Rs. {{ expense.amount }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="total-box">
+        Total: Rs. <span id="totalAmount">{{ total }}</span>
+    </div>
+</div>
+
+<script>
+function addExpense() {
+    let title = document.getElementById("title").value;
+    let amount = document.getElementById("amount").value;
+    let category = document.getElementById("category").value;
+
+    // JavaScript Validation 
+    if(title === "" || amount === "") {
+        alert("Ella box-aiyum fill pannunga!");
+        return;
+    }
+    if(parseFloat(amount) <= 0) {
+        alert("Amount correct-ah positive number-ah podunga!");
+        return;
+    }
+
+    // JavaScript Fetch 
+    fetch('/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: title, amount: amount, category: category })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.status === "success") {
+            // UI-la udane puthu expense table-la add panrom
+            let table = document.getElementById("expenseTable");
+            let row = table.insertRow();
+            row.innerHTML = `<td>${data.date}</td><td>${title}</td><td>${category}</td><td>Rs. ${amount}</td>`;
+            
+            // Total update
+            let totalSpan = document.getElementById("totalAmount");
+            let currentTotal = parseFloat(totalSpan.innerText) || 0;
+            totalSpan.innerText = currentTotal + parseFloat(amount);
+
+            // Inputs clear 
+            document.getElementById("title").value = "";
+            document.getElementById("amount").value = "";
+        }
+    });
+}
+</script>
+
+</body>
+</html>
